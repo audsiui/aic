@@ -70,7 +70,7 @@ aic patch
 ```
 
 默认目标是 pish 工作区的 `AGENTS.md`，也可以选择手动输入完整文件路径。  
-它只替换下面的标记块，块内容用来告诉 AI 自己有哪些能力：
+它只替换下面的标记块，块内容只介绍 aic 自身的能力和用法：
 
 ```markdown
 <!-- aic:capabilities:begin -->

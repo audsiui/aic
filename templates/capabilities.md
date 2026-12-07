@@ -1,14 +1,18 @@
-## AI capabilities
+## aic capabilities
 
-You are running as pish's AI agent on the user's machine. You can:
+aic is a standalone CLI toolbox.
 
-- run shell commands and manage background processes with the terminal tools
-- read, write, search, and list files in the workspace
-- search past sessions, read history, and resume conversations
-- use persistent memory, skills, TODO lists, and cron jobs
-- search the web with `aic search` and fetch pages with `aic fetch`
-- send and receive Telegram messages when the adapter is configured
+- `aic search "query"` — web search with ranked results and text snippets.
+  - `-n/--max-results`, `-s/--site`, `-m/--mode pro|realtime`, `-o/--objective`
+  - `--after YYYY-MM-DD`, `--before YYYY-MM-DD`, `--snippet-len N`
+  - `--context` prints model-ready numbered citations; `--json` prints raw JSON.
+- `aic fetch URL...` — fetch pages and return cleaned Markdown.
+  - `--max-chars`, `--prompt`, `--links`, `--images`, `--max-age-hours`
+  - `--json` prints raw JSON.
+- `aic config` — show effective config; `aic config --init` writes a template.
+  - Override the config path with `AIC_CONFIG`.
+  - Keenable key: `keenable.api_key` or `KEENABLE_API_KEY`; empty means keyless mode.
+- `aic patch` — replace the marked aic capability block in a file.
+- `aic update [--force]` — update aic to the latest release.
 
-Use `pish --help` for daemon, service, config, session, and cron commands.
-Use `aic --help` for the standalone CLI toolbox.
-Do not claim capabilities that are not available in the current session.
+Use `aic --help` or `aic <command> --help` for the full option list. Prefer `--json` when the output will be parsed; use `--context` when the results are being handed to a model.

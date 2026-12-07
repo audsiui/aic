@@ -277,5 +277,6 @@ mod tests {
     fn default_content_is_marker_free() {
         assert!(!DEFAULT_CONTENT.contains(BEGIN));
         assert!(!DEFAULT_CONTENT.contains(END));
+        assert!(!DEFAULT_CONTENT.to_ascii_lowercase().contains("pish"));
     }
 }
