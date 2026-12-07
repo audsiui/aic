@@ -25,6 +25,7 @@ async fn run(cli: cli::Cli) -> anyhow::Result<()> {
                 cmd::config::show().await
             }
         }
+        cli::Command::Patch(args) => cmd::patch::run(args),
         cli::Command::Update { force } => update::run(force),
     }
 }

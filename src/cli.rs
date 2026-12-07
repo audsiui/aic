@@ -1,4 +1,5 @@
 use clap::{Args, Parser, Subcommand};
+use std::path::PathBuf;
 
 /// aic —— 个人 CLI 工具箱
 #[derive(Debug, Parser)]
@@ -21,12 +22,29 @@ pub enum Command {
     Fetch(FetchArgs),
     /// 查看或初始化配置文件（~/.pish/aic.json）
     Config(ConfigArgs),
+    /// 替换文件中的能力说明块（默认 pish 的 AGENTS.md）
+    Patch(PatchArgs),
     /// 更新到最新版本
     Update {
         /// 强制更新：忽略开发构建检查
         #[arg(long)]
         force: bool,
     },
+}
+
+#[derive(Debug, Args)]
+pub struct PatchArgs {
+    /// 目标文件；省略时交互选择（默认 pish 的 AGENTS.md）
+    #[arg(short = 'f', long)]
+    pub file: Option<PathBuf>,
+
+    /// 直接使用这段文本作为能力块内容；省略时打开编辑器
+    #[arg(long, conflicts_with = "stdin")]
+    pub text: Option<String>,
+
+    /// 从 stdin 读取能力块内容
+    #[arg(long, conflicts_with = "text")]
+    pub stdin: bool,
 }
 
 #[derive(Debug, Args)]

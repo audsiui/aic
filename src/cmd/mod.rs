@@ -1,5 +1,6 @@
 pub mod config;
 pub mod fetch;
+pub mod patch;
 pub mod search;
 
 use std::time::Duration;
