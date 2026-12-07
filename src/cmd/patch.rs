@@ -1,7 +1,6 @@
 use std::fs;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use anyhow::{Context, Result, bail};
 
@@ -39,7 +38,7 @@ pub fn run(args: PatchArgs) -> Result<()> {
         let initial = extract_block(&original)?
             .filter(|text| !text.trim().is_empty())
             .unwrap_or_else(|| DEFAULT_CONTENT.to_string());
-        edit_text(&initial)?
+        prompt_block_content(&initial)?
     };
 
     let updated = patch_block(&original, &content)?;
@@ -131,35 +130,44 @@ fn expand_tilde(value: &str) -> PathBuf {
     PathBuf::from(value)
 }
 
-fn edit_text(initial: &str) -> Result<String> {
-    let mut temp = tempfile::NamedTempFile::new().context("创建临时文件失败")?;
-    temp.write_all(initial.as_bytes())
-        .context("写入临时文件失败")?;
-    temp.flush().context("刷新临时文件失败")?;
+fn prompt_block_content(initial: &str) -> Result<String> {
+    println!("当前能力块内容:");
+    println!("-----");
+    println!("{}", initial.trim_end());
+    println!("-----");
+    println!("直接回车保留当前内容；输入 - 清空；或粘贴新内容，以单独一行 . 结束。");
 
-    let editor = std::env::var("VISUAL")
-        .or_else(|_| std::env::var("EDITOR"))
-        .unwrap_or_else(|_| {
-            if cfg!(windows) {
-                "notepad".to_string()
-            } else {
-                "vi".to_string()
-            }
-        });
-    let parts =
-        shell_words::split(&editor).with_context(|| format!("解析编辑器命令失败: {editor}"))?;
-    let Some((program, args)) = parts.split_first() else {
-        bail!("EDITOR 为空");
+    let Some(first) = read_raw_line()? else {
+        return Ok(initial.to_string());
     };
-    let status = Command::new(program)
-        .args(args)
-        .arg(temp.path())
-        .status()
-        .with_context(|| format!("启动编辑器失败: {editor}"))?;
-    if !status.success() {
-        bail!("编辑器退出码非零: {status}");
+    if first.trim().is_empty() {
+        return Ok(initial.to_string());
     }
-    fs::read_to_string(temp.path()).context("读取编辑结果失败")
+    if first.trim() == "-" || first.trim() == "." {
+        return Ok(String::new());
+    }
+
+    let mut lines = vec![first];
+    loop {
+        match read_raw_line()? {
+            Some(line) if line.trim() == "." => break,
+            Some(line) => lines.push(line),
+            None => break,
+        }
+    }
+    Ok(lines.join("\n"))
+}
+
+fn read_raw_line() -> Result<Option<String>> {
+    let mut line = String::new();
+    let read = io::stdin().read_line(&mut line).context("读取输入失败")?;
+    if read == 0 {
+        return Ok(None);
+    }
+    while line.ends_with('\n') || line.ends_with('\r') {
+        line.pop();
+    }
+    Ok(Some(line))
 }
 
 fn backup_path(path: &Path) -> PathBuf {

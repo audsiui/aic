@@ -38,7 +38,7 @@ pub struct PatchArgs {
     #[arg(short = 'f', long)]
     pub file: Option<PathBuf>,
 
-    /// 直接使用这段文本作为能力块内容；省略时打开编辑器
+    /// 直接使用这段文本作为能力块内容；省略时交互输入
     #[arg(long, conflicts_with = "stdin")]
     pub text: Option<String>,
 

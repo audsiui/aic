@@ -79,14 +79,13 @@ aic patch
 ```
 
 没找到标记时追加到文件末尾；写入前会生成 `.bak` 备份。  
-不打开编辑器、直接写入：
+交互输入时不依赖外部编辑器：直接回车保留当前内容，输入 `-` 清空，输入新内容后单独一行 `.` 结束。  
+也可以非交互写入：
 
 ```bash
 aic patch --file /path/to/AGENTS.md --text "## AI capabilities"
 aic patch --file /path/to/AGENTS.md --stdin < capabilities.md
 ```
-
-编辑器取 `$VISUAL` / `$EDITOR`；未设置时 Windows 用 `notepad`，Linux 用 `vi`。
 
 配置文件：`~/.pish/aic.json`，也可以设置 `AIC_CONFIG` 指向其他路径。  
 Keenable API key 可通过 `keenable.api_key` 或 `KEENABLE_API_KEY` 配置；不填时使用 keyless 模式。
